@@ -19,3 +19,22 @@ dissolves de 0,2 s nas juntas, verificação obrigatória por transcrição e
 frames, e limite de 6 vídeos gerados por pedido.
 
 Ver `long-form-video-continuity/SKILL.md`.
+
+## video-quality-analyzer
+
+Analisadora de vídeo pronto: encontra os defeitos ("bugs") do vídeo em
+partes, classifica cada um como FATAL (regenerar), CONSERTÁVEL em edição
+ou COSMÉTICO (anotar e entregar), e transforma os defeitos encontrados
+numa lista de prevenção que é colada nos prompts da próxima geração —
+para o defeito não acontecer de novo. Nenhum vídeo é entregue ao Anderson
+sem o veredito dela.
+
+Taxonomia com os defeitos reais das versões v1–v7 do vídeo "Você parou a
+minha internet" (Cyberfibra): voz trocada, narrador vazando, dublagem por
+cima do áudio nativo, fala duplicada/faltando/trocada/inventada,
+personagem trocado ou duplicado, intrusão da segunda pessoa no quadro,
+cena torta, câmera desobedecendo, junta visível, rabo mudo, texto falso
+inventado, lip-sync aproximado, elisão de pronúncia, formato
+(H.264 yuv420p, AAC 48 kHz, faststart, −14 LUFS).
+
+Ver `video-quality-analyzer/SKILL.md`.
