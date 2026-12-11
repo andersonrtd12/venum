@@ -38,10 +38,13 @@
 
 ## Os três princípios
 
-1. **A transcrição não diz quem falou — o frame diz.** A transcrição
-   prova que a fala existe, uma vez, em ordem. Só o frame prova que ela
-   saiu na boca do personagem certo. Os dois juntos são o portão de
-   áudio; um sozinho não basta.
+1. **A transcrição não diz quem falou — o frame e o timbre dizem.** A
+   transcrição prova que a fala existe, uma vez, em ordem. Só o frame
+   (com amostragem densa) prova que ela saiu na boca do personagem
+   certo, e só o timbre (F0/MFCC) prova que a voz é do personagem certo
+   — a voz pode estar certa e a boca errada, e são dois defeitos
+   diferentes. Os três juntos são o portão de áudio; um sozinho não
+   basta.
 2. **Audite contra o cânone, não contra a parte anterior.** A parte
    anterior pode já ter derivado. O quadro canônico é a única referência
    que não se move.
@@ -71,7 +74,7 @@ Severidades:
 
 | Código | Defeito | Como detectar | Exemplo real (v1–v7) | Severidade | Correção |
 |---|---|---|---|---|---|
-| A1 | Voz trocada (fala na boca do personagem errado) | Transcrição + frame: a fala existe no tempo certo, mas a boca que se move é do outro personagem | v4/v5 antes do método um-falante-por-plano (Anderson apontou a troca de falas) | FATAL | Regenerar a parte com um falante por plano + câmera em quem fala |
+| A1 | Voz trocada (fala na boca do personagem errado) | Transcrição + frame (amostragem densa) + timbre (F0/MFCC): a fala existe no tempo certo, mas a boca que se move é do outro personagem. O timbre separa os dois casos: voz certa + boca errada = A1 visual; voz errada = A1 de áudio | v4/v5 antes do método um-falante-por-plano (Anderson apontou a troca de falas); v8 — a voz do grito era do cliente (F0 274,7 Hz ≈ L5 271,6 Hz) e a BOCA que se movia era a do técnico | FATAL | Regenerar a parte com um falante por plano + câmera em quem fala |
 | A2 | Narrador vazando | Transcrição mostra a frase duplicada ou uma voz extra; o áudio nativo vazou junto com o TTS | v2 — janelas de mute curtas/desalinhadas: P1 nativa 3,55–8,46 s; P2 nativa vazando 6,1–9,37 s; P4 nativa 6,51–8,37 s vazando inteira | FATAL | Regenerar o clipe com diálogo 100% nativo. Nunca tentar separar com Demucs (separa voz de música, não voz de voz) |
 | A3 | Dublagem/TTS por cima do áudio nativo | Ouvir: a boca falou outra coisa, em outro ritmo; frases aceleradas (×1,5, ×1,4) para caber na janela da boca | v3 — Anderson rejeitou: atuação e boca não combinavam com a voz dublada | FATAL (de método) | O vídeo não é o método aprovado; regenerar com diálogo nativo. Dublagem é proibida como correção desde a v3 |
 | A4 | Fala duplicada | A mesma frase aparece duas vezes na transcrição | v5 P4 take 1 — "Resolvido." duplicado (7,38–8,06 e 8,60–9,28) | FATAL | Regenerar a parte |
@@ -80,7 +83,7 @@ Severidades:
 | A7 | Ordem das falas trocada | As falas existem, mas fora da ordem do roteiro | — (nunca aconteceu, mas a transcrição com timecodes é o que pegaria) | FATAL | Regenerar a parte (a ordem nasce na geração; não se reordena áudio nativo sem quebrar o lip-sync) |
 | A8 | Voz nativa variando entre clipes | O mesmo personagem soa levemente diferente de uma parte para outra | v4–v7 (documentado em todas as versões) | COSMÉTICO | É o preço do áudio nativo; soa natural porque a voz muda com a atuação. Só vira FATAL se o timbre mudar tanto que pareça outra pessoa (aí é A1) |
 | A9 | Rabo mudo / janelas de silêncio | Trechos sem som no fim da parte ou entre falas que deveriam ter ambiente; pausas longas demais entre frases do mesmo personagem | v5 P2 — pausas longas entre 3 frases (3,5–9,2 s); vídeo "testes antes do suporte" com rabos mudos de ~3,9 s e ~2,9 s | CONSERTÁVEL EM EDIÇÃO | Cortar o silêncio / colar cama de ambiente contínua. Se 3 frases num clipe causaram as pausas, a prevenção é no roteiro (máx. 2 frases por clipe) |
-| A10 | Fala enrolada / pronúncia incompreensível | A transcrição não reconhece a frase do roteiro (o modelo enrolou as palavras) | v1 P1 — "Ei, separou a minha internet" | FATAL | Regenerar. Cuidado com o falso positivo (ver §2, passo 8): "separou" pode ser só o ouvido do Whisper `small` numa pronúncia rápida — reconferir com o modelo `base` antes de condenar |
+| A10 | Fala enrolada / pronúncia incompreensível | A transcrição não reconhece a frase do roteiro (o modelo enrolou as palavras) | v1 P1 — "Ei, separou a minha internet" | FATAL | Regenerar. Cuidado com o falso positivo (ver §2, passo 9): "separou" pode ser só o ouvido do Whisper `small` numa pronúncia rápida — reconferir com o modelo `base` antes de condenar |
 
 ### B. Imagem — personagem
 
@@ -146,13 +149,47 @@ esperado × encontrado, fala a fala: texto, tempo, parte. Marque: cada
 fala aparece exatamente 1 vez? Em ordem? Completa? Alguma voz extra?
 Alguma frase que não está no roteiro?
 
-**Passo 3 — Falante no frame.** Para cada fala, extraia o frame no meio
-do timecode e confira: a boca que se move é do falante certo? O outro
-está de boca fechada ouvindo? Se a fala vem fora de quadro (voz off),
-confira que NINGUÉM em quadro está com a boca se movendo naquela fala —
-a voz off é o gatilho da intrusão (B3).
+**Passo 3 — Falante no frame (amostragem densa da boca).** Para cada
+fala, NÃO use um único frame no meio do timecode: a boca abre e fecha ao
+longo da fala, e um frame só pode pegar um instante de boca fechada
+entre duas sílabas e absolver (ou condenar) errado — foi assim que a
+análise da v8 afirmou "boca fechada (t=7,5 s)" quando a boca estava
+articulando em 7,1 / 7,7 / 8,3 s. Amostre a boca em NO MÍNIMO 3 frames
+por fala (início, meio e fim das palavras, a cada ~0,3 s), sempre DENTRO
+dos word timestamps da transcrição, com crop de rosto ampliado. A boca
+do falante tem que estar se movendo em pelo menos um dos frames
+amostrados, e a boca do ouvinte tem que estar FECHADA em TODOS os
+frames amostrados — um frame só não prova nada. **Nunca valide "boca
+fechada ouvindo" com um instante sem fala tocando:** confira o timecode
+do frame contra a transcrição antes de julgar — o frame t=13 s do final
+da v8 caía num intervalo de silêncio entre duas falas e a prova era
+vazia. **Desconfie por padrão de fala fora de quadro:** o modelo anima
+a boca de quem está em quadro conforme o áudio, mesmo com a ordem de
+boca fechada no prompt — o texto do prompt não é prova, só o frame é.
+Voz off é o gatilho nº 1 de A1 visual: toda fala off exige esta
+checagem densa. Na geração, prefira reestruturar para cada fala
+acontecer em quadro com o falante visível; se a voz off for inevitável,
+declare "lips pressed together, mouth completely still, no lip movement
+at all" e, quando possível, enquadre o ouvinte de costas ou de perfil
+sem a boca visível.
 
-**Passo 4 — Frames nas juntas e no meio das partes.** Extraia
+**Passo 4 — Timbre: a voz é do personagem certo?** A transcrição não
+diz quem falou e o frame não diz de quem é a voz — sem timbre, não há
+como saber se a voz é do personagem certo. Para cada fala, meça o pitch
+mediano (F0) e os MFCC (cosseno c1–c12) do trecho da fala e compare com
+as outras falas do mesmo personagem e com as falas do outro personagem:
+falas do mesmo personagem se agrupam (F0 próximo e MFCC alto entre si);
+a fala de um personagem fica longe das falas do outro (F0 distante e
+MFCC baixo). Regra: se o F0 mediano da fala suspeita está perto do F0
+das falas certas de um personagem e longe do outro, a voz é daquele
+personagem — mesmo que a boca em quadro seja do outro (aí o defeito é
+A1 visual, não de áudio). Exemplo real (v8): o grito tinha F0 274,7 Hz
+≈ 271,6 Hz da fala certa do cliente (MFCC 0,886 com ela) e longe de
+todas as falas do técnico (146–201 Hz) — a voz era do cliente; a boca
+que se movia era a do técnico. Sem o timbre, a correção tentaria
+consertar a voz errada.
+
+**Passo 5 — Frames nas juntas e no meio das partes.** Extraia
 antes/depois de cada dissolve de 0,2 s e um frame no meio de cada parte;
 compare contra o quadro cânone (nunca contra a parte anterior) com o
 checklist de 5 itens de cenário (casa, portão, poste, van, rua) + rosto +
@@ -160,19 +197,19 @@ roupa + posição de tela. A cada 5 partes, contact-sheet de todos os
 stills de início contra o cânone: a deriva lenta é invisível parte a
 parte e óbvia no agregado.
 
-**Passo 5 — Varredura de mãos e textos.** Em cada parte: o que cada
+**Passo 6 — Varredura de mãos e textos.** Em cada parte: o que cada
 personagem segura, em qual mão, e quando solta? Algum texto inventado na
 van/poste/casa? Título queimado legível? Logo exato + telefone certo no
 fechamento?
 
-**Passo 6 — Ritmo e silêncios.** Meça os silêncios no fim de cada parte
+**Passo 7 — Ritmo e silêncios.** Meça os silêncios no fim de cada parte
 (rabo mudo) e entre as falas; pausas longas entre frases do mesmo
 personagem; fala cortada no fim dos 10 s.
 
-**Passo 7 — Monte o relatório de defeitos (modelo abaixo) e dê o
+**Passo 8 — Monte o relatório de defeitos (modelo abaixo) e dê o
 veredito.**
 
-**Passo 8 — Regra do falso positivo (antes de condenar).** Se a
+**Passo 9 — Regra do falso positivo (antes de condenar).** Se a
 transcrição ouvir algo estranho ("separou" em vez de "parou", "post" em
 vez de "poste", "não mexe" em vez de "não mexi"), reconfira o trecho
 isolado com o modelo `base` antes de condenar. O Whisper `small` erra
