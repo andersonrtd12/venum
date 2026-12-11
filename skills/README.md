@@ -59,3 +59,25 @@ a bíblia completa da Cyberfibra como exemplo trabalhado, pronta para a
 v10.
 
 Ver `cinematic-scenario/SKILL.md`.
+
+## film-crew
+
+Time de filmagem para vídeo em partes, tratado como um filme de verdade:
+cada agente tem um papel com responsabilidade própria — Diretor (aprova
+cada etapa), Produtor/Coordenador (roda o pipeline e controla o orçamento
+de 6 gerações por pedido), Roteirista (roteiro e falas), Cenógrafo
+(bíblia de cenário), Diretor de fotografia (shot list, câmera, bloqueio),
+Som (vozes por personagem, sem TTS, sem narrador), Continuidade (mesmos
+personagens, roupas e cenário em todas as partes), Montador (costura,
+formato, loudness) e Analisador de qualidade (portão final, com
+veredito). O Anderson é o diretor-geral: a palavra final é dele.
+
+Pipeline com portões: pré-produção (roteiro aprovado → bíblia → shot
+list → prompts, cada etapa aprovada) → produção (gerar as partes) → pós
+(montagem + verificação da analisadora) → entrega (só depois do
+veredito). Mapeia cada defeito real das versões v1–v9 para UM papel
+dono, com a checagem exata que impede o defeito, e define como os
+agentes passam o trabalho um para o outro (arquivo de saída + checklist
+de aceite por etapa — nada avança com pendência).
+
+Ver `film-crew/SKILL.md`.
