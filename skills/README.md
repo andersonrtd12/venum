@@ -38,3 +38,24 @@ inventado, lip-sync aproximado, elisão de pronúncia, formato
 (H.264 yuv420p, AAC 48 kHz, faststart, −14 LUFS).
 
 Ver `video-quality-analyzer/SKILL.md`.
+
+## cinematic-scenario
+
+Cenários cinematográficos para vídeo em partes: cria a bíblia de cenário
+(mapa de cima, locações, luz e paleta, posições e linhas de visão), o
+bloqueio (onde cada personagem está, para onde anda e para onde olha) e
+a gramática de câmera (quando usar plano aberto, médio e close, câmera
+travada no diálogo, nunca pan ou corte para o ouvinte no meio da fala,
+como filmar a caminhada para ela aparecer de verdade). O vídeo é gerado
+EM CIMA do cenário: roteiro aprovado → bíblia → lista de planos →
+prompt de cada parte.
+
+Nasceu das falhas de cenário das versões v1–v9 do vídeo "Você parou a
+minha internet" (Cyberfibra): o técnico começando parado na frente da
+casa do cliente, a rua mudando entre as partes, a câmera indo para o
+ouvinte no meio da fala (v9 P3), diálogo fora de quadro fazendo a boca
+da pessoa em quadro se mover, caminhada curta demais ou ausente. Traz
+a bíblia completa da Cyberfibra como exemplo trabalhado, pronta para a
+v10.
+
+Ver `cinematic-scenario/SKILL.md`.
